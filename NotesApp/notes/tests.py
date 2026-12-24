@@ -12,6 +12,30 @@ class NoteTests(TestCase):
         response = self.client.get(reverse("note_list"))
         self.assertContains(response, "Python lists")
 
+    def test_search_matches_title(self):
+        response = self.client.get(reverse("note_list"), {"q": "Python"})
+        self.assertContains(response, "Python lists")
+
+    def test_search_matches_body(self):
+        response = self.client.get(reverse("note_list"), {"q": "order"})
+        self.assertContains(response, "Python lists")
+
+    def test_search_body_excludes_nonmatching_note(self):
+        Note.objects.create(title="Unrelated note", body="This talks about Django.")
+        response = self.client.get(reverse("note_list"), {"q": "order"})
+        self.assertContains(response, "Python lists")
+        self.assertNotContains(response, "Unrelated note")
+
+    def test_empty_search_shows_all_notes(self):
+        Note.objects.create(title="Django", body="A web framework.")
+        response = self.client.get(reverse("note_list"), {"q": ""})
+        self.assertContains(response, "Python lists")
+        self.assertContains(response, "Django")
+
+    def test_search_without_results_shows_empty_message(self):
+        response = self.client.get(reverse("note_list"), {"q": "no matching note"})
+        self.assertContains(response, "No notes found.")
+
     def test_detail_page_shows_the_body(self):
         response = self.client.get(reverse("note_detail", args=[self.note.pk]))
         self.assertContains(response, "A list keeps items in order.")
