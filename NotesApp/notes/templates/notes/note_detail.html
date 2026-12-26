@@ -8,5 +8,14 @@
 
 {{ note.body|linebreaks }}
 
+{% if note.summary %}
+<div class="box">{{ note.summary|linebreaks }}</div>
+{% endif %}
+
+<form method="post" action="{% url 'note_summarize' note.pk %}">
+  {% csrf_token %}
+  <button type="submit">Summarize</button>
+</form>
+
 <p><a href="{% url 'note_edit' note.pk %}">Edit</a> | <a href="{% url 'note_delete' note.pk %}">Delete</a></p>
 {% endblock %}
