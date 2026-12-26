@@ -43,3 +43,13 @@ class NoteTests(TestCase):
     def test_can_create_a_note(self):
         self.client.post(reverse("note_create"), {"title": "Django", "body": "A web framework."})
         self.assertTrue(Note.objects.filter(title="Django").exists())
+
+    def test_delete_page_get_does_not_delete(self):
+        response = self.client.get(reverse("note_delete", args=[self.note.pk]))
+        self.assertContains(response, "Python lists")
+        self.assertTrue(Note.objects.filter(pk=self.note.pk).exists())
+
+    def test_delete_post_deletes_the_note(self):
+        response = self.client.post(reverse("note_delete", args=[self.note.pk]))
+        self.assertRedirects(response, reverse("note_list"))
+        self.assertFalse(Note.objects.filter(pk=self.note.pk).exists())

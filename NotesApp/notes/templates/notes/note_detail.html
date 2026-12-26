@@ -7,4 +7,6 @@
 <p>{{ note.created_at|date:"j M Y" }}</p>
 
 {{ note.body|linebreaks }}
+
+<p><a href="{% url 'note_delete' note.pk %}">Delete</a></p>
 {% endblock %}
