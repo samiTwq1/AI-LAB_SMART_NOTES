@@ -35,6 +35,18 @@ def note_create(request):
     return render(request, "notes/note_form.html", {"form": form})
 
 
+def note_edit(request, pk):
+    note = get_object_or_404(Note, pk=pk)
+    if request.method == "POST":
+        form = NoteForm(request.POST, instance=note)
+        if form.is_valid():
+            form.save()
+            return redirect("note_detail", pk=note.pk)
+    else:
+        form = NoteForm(instance=note)
+    return render(request, "notes/note_form.html", {"form": form})
+
+
 def note_delete(request, pk):
     note = get_object_or_404(Note, pk=pk)
     if request.method == "POST":

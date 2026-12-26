@@ -44,6 +44,16 @@ class NoteTests(TestCase):
         self.client.post(reverse("note_create"), {"title": "Django", "body": "A web framework."})
         self.assertTrue(Note.objects.filter(title="Django").exists())
 
+    def test_can_edit_a_note(self):
+        url = reverse("note_edit", args=[self.note.pk])
+        self.assertContains(self.client.get(url), "Edit note")
+        response = self.client.post(url, {"title": "Python tuples", "body": "A tuple cannot change."})
+        self.assertRedirects(response, reverse("note_detail", args=[self.note.pk]))
+        self.note.refresh_from_db()
+        self.assertEqual(self.note.title, "Python tuples")
+        self.assertEqual(self.note.body, "A tuple cannot change.")
+        self.assertEqual(Note.objects.count(), 1)
+
     def test_delete_page_get_does_not_delete(self):
         response = self.client.get(reverse("note_delete", args=[self.note.pk]))
         self.assertContains(response, "Python lists")
